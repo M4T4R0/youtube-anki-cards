@@ -87,7 +87,7 @@ test('yt-dlp: copia o binário embutido para a pasta do usuário e refaz ao atua
   const d = tmp();
   const bundled = path.join(d, 'bundled'); const target = path.join(d, 'u', 'bin', 'yt-dlp');
   fs.writeFileSync(bundled, 'v1');
-  assert.ok(ytdlp.ensureBinary({ bundled, target, refresh: true }) || true);
+  assert.ok(ytdlp.ensureBinary({ bundled, target, refresh: false }));
   assert.strictEqual(fs.readFileSync(target, 'utf8'), 'v1');
   fs.writeFileSync(bundled, 'v2');
   ytdlp.ensureBinary({ bundled, target, refresh: false });
