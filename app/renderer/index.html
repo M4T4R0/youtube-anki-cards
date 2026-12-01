@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'">
+  <title>YouTube Anki</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>YouTube → Anki</h1>
+    <span id="overall" class="pill">Verificando…</span>
+  </header>
+
+  <section class="card" id="c-anki">
+    <div class="row"><span class="dot" id="d-anki"></span><h2>1. Anki</h2></div>
+    <p id="t-anki">Verificando…</p>
+    <div id="help-anki" class="help hidden">
+      <p>Abra o Anki. Se ainda não conectar, instale o complemento <b>AnkiConnect</b>:</p>
+      <p class="steps">Anki → Ferramentas → Complementos → Obter complementos → cole o código
+        <code>2055492159</code> → reinicie o Anki.</p>
+      <div class="buttons">
+        <button data-copy="2055492159">Copiar código</button>
+        <button data-link="ankiconnect">Página do AnkiConnect</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="c-server">
+    <div class="row"><span class="dot" id="d-server"></span><h2>2. Programa de áudio</h2></div>
+    <p id="t-server">Verificando…</p>
+    <div class="buttons hidden" id="b-server"><button id="btn-logs">Ver registro</button></div>
+  </section>
+
+  <section class="card" id="c-browser">
+    <div class="row"><span class="dot ok" id="d-browser"></span><h2>3. Navegador</h2></div>
+    <div id="store-box" class="hidden">
+      <button class="primary" id="btn-store">Instalar no Chrome</button>
+    </div>
+    <p>Você precisa do <b>Tampermonkey</b> e do <b>Language Reactor</b> no navegador. Depois, clique:</p>
+    <div class="buttons">
+      <button class="primary" id="btn-userscript">Instalar o script no Tampermonkey</button>
+    </div>
+    <p id="msg-userscript" class="hint"></p>
+    <div class="buttons">
+      <button data-link="tampermonkey">Baixar Tampermonkey</button>
+      <button data-link="languagereactor">Baixar Language Reactor</button>
+    </div>
+    <p class="hint">No Chrome, se o script não rodar: abra <code>chrome://extensions</code> → Tampermonkey → Detalhes →
+      ative <b>Permitir scripts de usuário</b>.</p>
+  </section>
+
+  <section class="card done">
+    <h2>Como usar</h2>
+    <p>Abra um vídeo no YouTube com a legenda do Language Reactor, aperte <b>Alt+C</b> (ou o botão <b>＋ Anki</b>)
+      e confirme. Este app pode ficar fechado: ele continua na bandeja, ao lado do relógio.</p>
+  </section>
+
+  <details class="card">
+    <summary>Ajustes</summary>
+    <div class="field">
+      <label for="start">Início do áudio: <b id="v-start">0,00 s</b></label>
+      <input type="range" id="start" min="-1" max="1" step="0.05" value="0">
+      <small>Se o áudio começa cedo demais, mova para a direita (+). Para começar antes, mova para a esquerda (−).</small>
+    </div>
+    <div class="field">
+      <label for="end">Fim do áudio: <b id="v-end">0,00 s</b></label>
+      <input type="range" id="end" min="-1" max="1" step="0.05" value="0">
+      <small>Se o final está cortando palavras, mova para a direita (+).</small>
+    </div>
+    <label class="check"><input type="checkbox" id="snap"> Se a legenda aparece antes da fala, começar quando a fala começar</label>
+    <label class="check" id="l-autostart"><input type="checkbox" id="autostart"> Abrir junto com o computador</label>
+    <div class="field">
+      <label for="cookies">Se o YouTube pedir login para baixar</label>
+      <select id="cookies">
+        <option value="">Não usar (padrão)</option>
+        <option value="chrome">Usar meu login do Chrome</option>
+        <option value="edge">Usar meu login do Edge</option>
+        <option value="firefox">Usar meu login do Firefox</option>
+        <option value="brave">Usar meu login do Brave</option>
+      </select>
+      <small>No Chrome/Edge, feche o navegador antes de criar o cartão para isso funcionar.</small>
+    </div>
+    <div class="field">
+      <label>Componentes</label>
+      <p class="hint" id="ytdlp-info">yt-dlp: …</p>
+      <div class="buttons"><button id="btn-update">Atualizar agora</button></div>
+    </div>
+    <div class="field">
+      <label>Espaço usado pelos áudios baixados: <b id="cache-size">0 MB</b></label>
+      <div class="buttons"><button id="btn-cache">Limpar</button></div>
+    </div>
+  </details>
+
+  <footer>
+    <span id="version"></span>
+    <a href="#" data-link="projeto">Projeto no GitHub</a>
+    <a href="#" data-link="problemas">Relatar um problema</a>
+  </footer>
+  <script src="renderer.js"></script>
+</body>
+</html>
