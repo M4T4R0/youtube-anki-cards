@@ -1,0 +1,83 @@
+name: Release
+
+# Para publicar uma versão nova:
+#   git tag v1.0.0
+#   git push origin v1.0.0
+# Os instaladores de Windows, macOS e Linux aparecem em "Releases" como RASCUNHO (draft):
+# confira e clique em "Publish release".
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch: # também dá para rodar à mão na aba Actions (gera só os arquivos, sem publicar)
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, flag: --win }
+          - { os: macos-latest, flag: --mac } # Apple Silicon (M1 ou mais novo)
+          - { os: ubuntu-latest, flag: --linux }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Empacotar o servidor Python (PyInstaller)
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip pyinstaller
+          python -m PyInstaller --noconfirm --clean --onedir --name anki_server \
+            --distpath app/resources/server --workpath build/pyi --specpath build/pyi anki_server.py
+
+      - name: Versão do app = nome da tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        working-directory: app
+        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
+
+      - name: Instalar dependências
+        working-directory: app
+        run: npm install --no-audit --no-fund
+
+      - name: Testes
+        if: runner.os == 'Linux'
+        working-directory: app
+        run: npm test
+
+      - name: Baixar yt-dlp, Deno e ffmpeg
+        working-directory: app
+        run: node scripts/prepare-resources.js
+
+      - name: Gerar instaladores
+        working-directory: app
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then PUBLISH=always; else PUBLISH=never; fi
+          npx electron-builder ${{ matrix.flag }} --publish "$PUBLISH"
+
+      - name: Guardar os instaladores (execução manual)
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: instalador-${{ matrix.os }}
+          path: |
+            app/dist/*.exe
+            app/dist/*.dmg
+            app/dist/*.zip
+            app/dist/*.AppImage
+          if-no-files-found: warn
