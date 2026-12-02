@@ -33,11 +33,15 @@
     "afterPack": "scripts/after-pack.js",
     "publish": [{ "provider": "github", "owner": "M4T4R0", "repo": "youtube-anki-cards", "releaseType": "draft" }],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "zip", "arch": ["x64"] }
+      ],
       "icon": "build/icon.png",
-      "artifactName": "YouTube-Anki-Setup-${version}.${ext}"
+      "artifactName": "YouTube-Anki-Portable-${version}.${ext}"
     },
     "nsis": {
+      "artifactName": "YouTube-Anki-Setup-${version}.${ext}",
       "oneClick": true,
       "perMachine": false,
       "runAfterFinish": true,
